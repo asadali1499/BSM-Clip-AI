@@ -2,69 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BSM Clip AI</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#080d1a;
-color:white;
-padding:20px;
-}
+body{margin:0;padding:18px;background:#080d1a;color:white;font-family:Arial}
 .app{max-width:600px;margin:auto}
-header{text-align:center;padding:25px 0}
+header{text-align:center;padding:22px 0}
 .logo{font-size:34px;font-weight:bold;color:#56a5ff}
 .logo span{color:#9b70ff}
 header p{color:#aab6cc}
-.card{
-background:#151e32;
-padding:22px;
-border-radius:18px;
-margin:18px 0;
-border:1px solid #263653;
-}
-h2{font-size:21px;margin-top:0}
-label{display:block;margin:16px 0 8px;color:#cbd5e1}
-input,select{
-width:100%;
-padding:15px;
-border-radius:10px;
-border:1px solid #40516e;
-background:#0b1425;
-color:white;
-font-size:15px;
-}
-.upload{
-border:2px dashed #578bff;
-padding:28px 12px;
-text-align:center;
-border-radius:13px;
-cursor:pointer;
-}
+.card{background:#151e32;padding:20px;border-radius:18px;margin:16px 0;border:1px solid #263653}
+h2{font-size:22px}
+label{display:block;margin:17px 0 9px;color:#cbd5e1}
+input,select{width:100%;padding:15px;border-radius:10px;border:1px solid #40516e;background:#0b1425;color:white;font-size:16px}
+.upload{border:2px dashed #578bff;padding:25px 10px;text-align:center;border-radius:13px}
 .upload p{color:#aab6cc}
-button{
-width:100%;
-padding:16px;
-border:0;
-border-radius:11px;
-background:linear-gradient(90deg,#347cff,#8956ef);
-color:white;
-font-size:17px;
-font-weight:bold;
-margin-top:18px;
-cursor:pointer;
-}
-button:disabled{opacity:.5}
-#preview{width:100%;margin-top:15px;border-radius:12px;display:none}
-#message{color:#9dc3ff;text-align:center;line-height:1.6}
-footer{text-align:center;color:#77849a;font-size:13px;padding:25px}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.size{background:#0b1425;border:1px solid #40516e;border-radius:12px;padding:13px 5px;text-align:center;cursor:pointer}
+.size.active{border:2px solid #5898ff;background:#20345b}
+.shape{margin:0 auto 9px;border:2px solid #8db7ff;border-radius:3px}
+.vertical{width:25px;height:43px}
+.horizontal{width:48px;height:27px;margin-top:8px;margin-bottom:8px}
+.square{width:34px;height:34px;margin-top:4px;margin-bottom:9px}
+.size small{display:block;color:#b9c8e0;margin-top:6px}
+button{width:100%;padding:16px;border:0;border-radius:11px;background:linear-gradient(90deg,#347cff,#8956ef);color:white;font-size:17px;font-weight:bold;margin-top:18px}
+#preview{width:100%;max-height:400px;object-fit:contain;margin-top:15px;border-radius:12px;background:#080d1a}
+#previewBox{display:none;text-align:center;margin-top:15px}
+#message{color:#9dc3ff;text-align:center;line-height:1.6;white-space:pre-line}
+footer{text-align:center;color:#77849a;padding:25px;font-size:13px}
 </style>
 </head>
 <body>
 <div class="app">
-
 <header>
 <div class="logo">BSM <span>CLIP AI</span></div>
 <p>Turn Long Videos Into Amazing Short Clips</p>
@@ -81,11 +51,31 @@ footer{text-align:center;color:#77849a;font-size:13px;padding:25px}
 </label>
 <input type="file" id="video" accept="video/*">
 
+<div id="previewBox">
 <video id="preview" controls></video>
+</div>
 
 <label>Option 2: YouTube Video Link</label>
-<input id="youtube" type="url"
-placeholder="Paste YouTube URL here">
+<input id="youtube" type="url" placeholder="Paste YouTube URL here">
+
+<label>Clip Size / Aspect Ratio</label>
+<div class="sizes">
+<div class="size active" data-ratio="9:16" onclick="chooseSize(this)">
+<div class="shape vertical"></div>
+<strong>9:16</strong>
+<small>Shorts / Reels</small>
+</div>
+<div class="size" data-ratio="16:9" onclick="chooseSize(this)">
+<div class="shape horizontal"></div>
+<strong>16:9</strong>
+<small>YouTube</small>
+</div>
+<div class="size" data-ratio="1:1" onclick="chooseSize(this)">
+<div class="shape square"></div>
+<strong>1:1</strong>
+<small>Square</small>
+</div>
+</div>
 
 <label>Clip Duration</label>
 <select id="duration">
@@ -97,9 +87,9 @@ placeholder="Paste YouTube URL here">
 
 <label>Number of Clips</label>
 <select id="count">
-<option>3</option>
-<option>5</option>
-<option>10</option>
+<option value="3">3 Clips</option>
+<option value="5">5 Clips</option>
+<option value="10">10 Clips</option>
 </select>
 
 <button onclick="generate()">✨ Generate Clips</button>
@@ -110,19 +100,32 @@ placeholder="Paste YouTube URL here">
 BSM Clip AI © 2026<br>
 Create • Clip • Share
 </footer>
-
 </div>
 
 <script>
-const video = document.getElementById("video");
-const preview = document.getElementById("preview");
-const youtube = document.getElementById("youtube");
-const message = document.getElementById("message");
+let selectedRatio="9:16";
+
+const video=document.getElementById("video");
+const preview=document.getElementById("preview");
+const youtube=document.getElementById("youtube");
+const message=document.getElementById("message");
+
+function chooseSize(element){
+document.querySelectorAll(".size").forEach(x=>x.classList.remove("active"));
+element.classList.add("active");
+selectedRatio=element.dataset.ratio;
+message.textContent="Selected size: "+selectedRatio;
+}
 
 video.addEventListener("change",function(){
 if(this.files && this.files[0]){
-preview.src=URL.createObjectURL(this.files[0]);
-preview.style.display="block";
+const file=this.files[0];
+if(!file.type.startsWith("video/")){
+message.textContent="Please select a video file.";
+return;
+}
+preview.src=URL.createObjectURL(file);
+document.getElementById("previewBox").style.display="block";
 youtube.value="";
 message.textContent="Video selected successfully!";
 }
@@ -134,7 +137,7 @@ video.value="";
 preview.pause();
 preview.removeAttribute("src");
 preview.load();
-preview.style.display="none";
+document.getElementById("previewBox").style.display="none";
 }
 });
 
@@ -152,11 +155,17 @@ message.textContent="Please enter a valid YouTube link.";
 return;
 }
 
+const duration=document.getElementById("duration").value;
+const count=document.getElementById("count").value;
+
 message.textContent=
-"Your video is ready! AI processing server is not connected yet. This is our first app version.";
+"✅ Your settings are ready!\n\n"+
+"Clip Size: "+selectedRatio+"\n"+
+"Duration: "+duration+" seconds\n"+
+"Number of Clips: "+count+"\n\n"+
+"⚙️ AI processing server is not connected yet.\n"+
+"Next step: Connect the video processing engine.";
 }
 </script>
 </body>
 </html>
-
-HTML
