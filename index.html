@@ -1,171 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BSM Clip AI</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:#080d1a;color:white;font-family:Arial}
-.app{max-width:600px;margin:auto}
-header{text-align:center;padding:22px 0}
-.logo{font-size:34px;font-weight:bold;color:#56a5ff}
-.logo span{color:#9b70ff}
-header p{color:#aab6cc}
-.card{background:#151e32;padding:20px;border-radius:18px;margin:16px 0;border:1px solid #263653}
-h2{font-size:22px}
-label{display:block;margin:17px 0 9px;color:#cbd5e1}
-input,select{width:100%;padding:15px;border-radius:10px;border:1px solid #40516e;background:#0b1425;color:white;font-size:16px}
-.upload{border:2px dashed #578bff;padding:25px 10px;text-align:center;border-radius:13px}
-.upload p{color:#aab6cc}
-.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.size{background:#0b1425;border:1px solid #40516e;border-radius:12px;padding:13px 5px;text-align:center;cursor:pointer}
-.size.active{border:2px solid #5898ff;background:#20345b}
-.shape{margin:0 auto 9px;border:2px solid #8db7ff;border-radius:3px}
-.vertical{width:25px;height:43px}
-.horizontal{width:48px;height:27px;margin-top:8px;margin-bottom:8px}
-.square{width:34px;height:34px;margin-top:4px;margin-bottom:9px}
-.size small{display:block;color:#b9c8e0;margin-top:6px}
-button{width:100%;padding:16px;border:0;border-radius:11px;background:linear-gradient(90deg,#347cff,#8956ef);color:white;font-size:17px;font-weight:bold;margin-top:18px}
-#preview{width:100%;max-height:400px;object-fit:contain;margin-top:15px;border-radius:12px;background:#080d1a}
-#previewBox{display:none;text-align:center;margin-top:15px}
-#message{color:#9dc3ff;text-align:center;line-height:1.6;white-space:pre-line}
-footer{text-align:center;color:#77849a;padding:25px;font-size:13px}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#080d1a;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:650px;margin:0 auto;background:#151e32;border:1px solid #263653;border-radius:22px;padding:22px}
+h1{font-size:28px;margin:4px 0 24px;color:#fff}label,.label{display:block;color:#cbd5e1;font-size:18px;margin:20px 0 10px}
+input,select,button{font:inherit;width:100%;padding:16px;border-radius:13px;border:1px solid #405372;background:#0b1426;color:#fff}
+input[type=file]{padding:12px}
+.ratios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ratio{padding:14px 5px;text-align:center;border:2px solid #405372;border-radius:15px;background:#0b1426;color:#cbd5e1;cursor:pointer}
+.ratio.active{border-color:#5590ff;background:#20375f;color:white}
+.ratio b{display:block;font-size:21px;margin:7px 0}
+button{border:0;background:linear-gradient(100deg,#3478f6,#8b4fea);font-weight:bold;margin-top:22px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#status{margin-top:18px;color:#a9c9ff;line-height:1.5;white-space:pre-wrap}
+#results a{display:block;color:#9dc1ff;margin:12px 0;overflow-wrap:anywhere}
+small{color:#aab6cc;line-height:1.5;display:block;margin-top:14px}
+progress{width:100%;height:14px;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-<div class="logo">BSM <span>CLIP AI</span></div>
-<p>Turn Long Videos Into Amazing Short Clips</p>
-</header>
-
-<div class="card">
-<h2>🎬 Create Your Clips</h2>
-
-<label>Option 1: Upload Your Video</label>
-<label class="upload" for="video">
-📁
-<h3>Choose Video</h3>
-<p>Select a video from your mobile</p>
-</label>
-<input type="file" id="video" accept="video/*">
-
-<div id="previewBox">
-<video id="preview" controls></video>
+<h1>🎬 BSM Clip AI</h1>
+<label for="videoFile">Choose a video from your phone</label>
+<input id="videoFile" type="file" accept="video/*">
+<div class="label">Clip Size / Aspect Ratio</div>
+<div class="ratios">
+  <button type="button" class="ratio active" data-ratio="9:16"><b>9:16</b>Shorts / Reels</button>
+  <button type="button" class="ratio" data-ratio="16:9"><b>16:9</b>YouTube</button>
+  <button type="button" class="ratio" data-ratio="1:1"><b>1:1</b>Square</button>
 </div>
-
-<label>Option 2: YouTube Video Link</label>
-<input id="youtube" type="url" placeholder="Paste YouTube URL here">
-
-<label>Clip Size / Aspect Ratio</label>
-<div class="sizes">
-<div class="size active" data-ratio="9:16" onclick="chooseSize(this)">
-<div class="shape vertical"></div>
-<strong>9:16</strong>
-<small>Shorts / Reels</small>
+<label for="duration">Clip Duration</label>
+<select id="duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select>
+<label for="count">Number of Clips</label>
+<select id="count"><option>1</option><option selected>3</option><option>5</option><option>10</option></select>
+<button id="generate">✨ Generate Clips</button>
+<progress id="progress" value="0" max="100" hidden></progress>
+<div id="status">Choose a video to get started.</div>
+<div id="results"></div>
+<small>Free browser-based cutter. Your video is processed on this device and is not uploaded to a server. This first version creates evenly spaced clips; AI highlight detection and YouTube-link downloading are not connected yet. Large videos may exceed your phone's memory.</small>
 </div>
-<div class="size" data-ratio="16:9" onclick="chooseSize(this)">
-<div class="shape horizontal"></div>
-<strong>16:9</strong>
-<small>YouTube</small>
-</div>
-<div class="size" data-ratio="1:1" onclick="chooseSize(this)">
-<div class="shape square"></div>
-<strong>1:1</strong>
-<small>Square</small>
-</div>
-</div>
-
-<label>Clip Duration</label>
-<select id="duration">
-<option value="30">30 Seconds</option>
-<option value="45">45 Seconds</option>
-<option value="60">60 Seconds</option>
-<option value="90">90 Seconds</option>
-</select>
-
-<label>Number of Clips</label>
-<select id="count">
-<option value="3">3 Clips</option>
-<option value="5">5 Clips</option>
-<option value="10">10 Clips</option>
-</select>
-
-<button onclick="generate()">✨ Generate Clips</button>
-<p id="message"></p>
-</div>
-
-<footer>
-BSM Clip AI © 2026<br>
-Create • Clip • Share
-</footer>
-</div>
-
-<script>
-let selectedRatio="9:16";
-
-const video=document.getElementById("video");
-const preview=document.getElementById("preview");
-const youtube=document.getElementById("youtube");
-const message=document.getElementById("message");
-
-function chooseSize(element){
-document.querySelectorAll(".size").forEach(x=>x.classList.remove("active"));
-element.classList.add("active");
-selectedRatio=element.dataset.ratio;
-message.textContent="Selected size: "+selectedRatio;
-}
-
-video.addEventListener("change",function(){
-if(this.files && this.files[0]){
-const file=this.files[0];
-if(!file.type.startsWith("video/")){
-message.textContent="Please select a video file.";
-return;
-}
-preview.src=URL.createObjectURL(file);
-document.getElementById("previewBox").style.display="block";
-youtube.value="";
-message.textContent="Video selected successfully!";
-}
+<script type="module">
+import { FFmpeg } from "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
+import { toBlobURL } from "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js";
+const $ = id => document.getElementById(id);
+const ffmpeg = new FFmpeg();
+let loaded = false, ratio = "9:16";
+document.querySelectorAll(".ratio").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".ratio").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); ratio = btn.dataset.ratio;
+}));
+function status(s){ $("status").textContent=s; }
+$("generate").addEventListener("click", async () => {
+  const file = $("videoFile").files[0];
+  if(!file){ status("Please choose a video first."); return; }
+  if(file.size > 200*1024*1024){ status("This video is over 200 MB. Please try a shorter or smaller video on mobile."); return; }
+  const duration = Number($("duration").value), count = Number($("count").value);
+  const probe = document.createElement("video");
+  probe.preload="metadata";
+  const metaUrl=URL.createObjectURL(file);
+  probe.src=metaUrl;
+  try { await new Promise((resolve,reject)=>{probe.onloadedmetadata=resolve;probe.onerror=reject;}); }
+  catch(e){ URL.revokeObjectURL(metaUrl); status("This video format could not be read by your browser."); return; }
+  const total = probe.duration; URL.revokeObjectURL(metaUrl);
+  if(!Number.isFinite(total) || total < duration){ status("Video must be at least "+duration+" seconds long."); return; }
+  const starts = Array.from({length:count},(_,i)=> count===1 ? 0 : Math.round((total-duration)*i/(count-1)));
+  const dims = ratio==="9:16" ? [720,1280] : ratio==="16:9" ? [1280,720] : [720,720];
+  const button=$("generate"), bar=$("progress"), results=$("results");
+  button.disabled=true; results.innerHTML=""; bar.hidden=false; bar.value=0;
+  try{
+    if(!loaded){
+      status("Loading free video engine for the first time. Please keep this page open...");
+      const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+      await ffmpeg.load({coreURL:await toBlobURL(base+"/ffmpeg-core.js","text/javascript"),wasmURL:await toBlobURL(base+"/ffmpeg-core.wasm","application/wasm")});
+      loaded=true;
+    }
+    const inputName="input_video";
+    await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
+    for(let i=0;i<count;i++){
+      status("Creating clip "+(i+1)+" of "+count+"...");
+      const out="BSM_Clip_"+(i+1)+".mp4";
+      const vf=`scale=${dims[0]}:${dims[1]}:force_original_aspect_ratio=increase,crop=${dims[0]}:${dims[1]}`;
+      await ffmpeg.exec(["-ss",String(starts[i]),"-i",inputName,"-t",String(duration),"-vf",vf,"-c:v","libx264","-preset","ultrafast","-crf","28","-c:a","aac","-b:a","128k","-movflags","+faststart",out]);
+      const data=await ffmpeg.readFile(out);
+      const url=URL.createObjectURL(new Blob([data.buffer],{type:"video/mp4"}));
+      const a=document.createElement("a"); a.href=url; a.download=out; a.textContent="⬇ Download "+out; results.appendChild(a);
+      await ffmpeg.deleteFile(out);
+      bar.value=Math.round((i+1)/count*100);
+    }
+    await ffmpeg.deleteFile(inputName);
+    status("✅ Finished! Your clips are ready to download one by one.");
+  }catch(err){
+    console.error(err);
+    status("Processing failed. Your phone/browser may not have enough memory, or the video format may not be supported. Try a shorter video. Details: "+(err?.message||err));
+  }finally{button.disabled=false;}
 });
-
-youtube.addEventListener("input",function(){
-if(this.value.trim()){
-video.value="";
-preview.pause();
-preview.removeAttribute("src");
-preview.load();
-document.getElementById("previewBox").style.display="none";
-}
-});
-
-function generate(){
-const file=video.files[0];
-const link=youtube.value.trim();
-
-if(!file && !link){
-message.textContent="Please upload a video or paste a YouTube link.";
-return;
-}
-
-if(link && !/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\//i.test(link)){
-message.textContent="Please enter a valid YouTube link.";
-return;
-}
-
-const duration=document.getElementById("duration").value;
-const count=document.getElementById("count").value;
-
-message.textContent=
-"✅ Your settings are ready!\n\n"+
-"Clip Size: "+selectedRatio+"\n"+
-"Duration: "+duration+" seconds\n"+
-"Number of Clips: "+count+"\n\n"+
-"⚙️ AI processing server is not connected yet.\n"+
-"Next step: Connect the video processing engine.";
-}
 </script>
 </body>
 </html>
