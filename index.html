@@ -1,51 +1,162 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BSM Clip AI</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101326;
-      color: white;
-      text-align: center;
-      padding: 30px 15px;
-    }
-    .app {
-      max-width: 500px;
-      margin: 50px auto;
-      padding: 25px;
-      background: #202541;
-      border-radius: 18px;
-    }
-    h1 { color: #62e6ff; }
-    p { color: #d0d5e8; }
-    input, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      margin-top: 15px;
-      border-radius: 10px;
-    }
-    button {
-      background: #62e6ff;
-      border: 0;
-      font-weight: bold;
-      font-size: 16px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSM Clip AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#080d1a;
+color:white;
+padding:20px;
+}
+.app{max-width:600px;margin:auto}
+header{text-align:center;padding:25px 0}
+.logo{font-size:34px;font-weight:bold;color:#56a5ff}
+.logo span{color:#9b70ff}
+header p{color:#aab6cc}
+.card{
+background:#151e32;
+padding:22px;
+border-radius:18px;
+margin:18px 0;
+border:1px solid #263653;
+}
+h2{font-size:21px;margin-top:0}
+label{display:block;margin:16px 0 8px;color:#cbd5e1}
+input,select{
+width:100%;
+padding:15px;
+border-radius:10px;
+border:1px solid #40516e;
+background:#0b1425;
+color:white;
+font-size:15px;
+}
+.upload{
+border:2px dashed #578bff;
+padding:28px 12px;
+text-align:center;
+border-radius:13px;
+cursor:pointer;
+}
+.upload p{color:#aab6cc}
+button{
+width:100%;
+padding:16px;
+border:0;
+border-radius:11px;
+background:linear-gradient(90deg,#347cff,#8956ef);
+color:white;
+font-size:17px;
+font-weight:bold;
+margin-top:18px;
+cursor:pointer;
+}
+button:disabled{opacity:.5}
+#preview{width:100%;margin-top:15px;border-radius:12px;display:none}
+#message{color:#9dc3ff;text-align:center;line-height:1.6}
+footer{text-align:center;color:#77849a;font-size:13px;padding:25px}
+</style>
 </head>
 <body>
-  <div class="app">
-    <h1>BSM Clip AI</h1>
-    <p>Your Video. Our AI. Best Clips.</p>
-    <h3>Upload your video</h3>
-    <input type="file" accept="video/*">
-    <button>Generate AI Clips</button>
-    <p>Coming soon: Automatic highlight detection</p>
-  </div>
+<div class="app">
+
+<header>
+<div class="logo">BSM <span>CLIP AI</span></div>
+<p>Turn Long Videos Into Amazing Short Clips</p>
+</header>
+
+<div class="card">
+<h2>🎬 Create Your Clips</h2>
+
+<label>Option 1: Upload Your Video</label>
+<label class="upload" for="video">
+📁
+<h3>Choose Video</h3>
+<p>Select a video from your mobile</p>
+</label>
+<input type="file" id="video" accept="video/*">
+
+<video id="preview" controls></video>
+
+<label>Option 2: YouTube Video Link</label>
+<input id="youtube" type="url"
+placeholder="Paste YouTube URL here">
+
+<label>Clip Duration</label>
+<select id="duration">
+<option value="30">30 Seconds</option>
+<option value="45">45 Seconds</option>
+<option value="60">60 Seconds</option>
+<option value="90">90 Seconds</option>
+</select>
+
+<label>Number of Clips</label>
+<select id="count">
+<option>3</option>
+<option>5</option>
+<option>10</option>
+</select>
+
+<button onclick="generate()">✨ Generate Clips</button>
+<p id="message"></p>
+</div>
+
+<footer>
+BSM Clip AI © 2026<br>
+Create • Clip • Share
+</footer>
+
+</div>
+
+<script>
+const video = document.getElementById("video");
+const preview = document.getElementById("preview");
+const youtube = document.getElementById("youtube");
+const message = document.getElementById("message");
+
+video.addEventListener("change",function(){
+if(this.files && this.files[0]){
+preview.src=URL.createObjectURL(this.files[0]);
+preview.style.display="block";
+youtube.value="";
+message.textContent="Video selected successfully!";
+}
+});
+
+youtube.addEventListener("input",function(){
+if(this.value.trim()){
+video.value="";
+preview.pause();
+preview.removeAttribute("src");
+preview.load();
+preview.style.display="none";
+}
+});
+
+function generate(){
+const file=video.files[0];
+const link=youtube.value.trim();
+
+if(!file && !link){
+message.textContent="Please upload a video or paste a YouTube link.";
+return;
+}
+
+if(link && !/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\//i.test(link)){
+message.textContent="Please enter a valid YouTube link.";
+return;
+}
+
+message.textContent=
+"Your video is ready! AI processing server is not connected yet. This is our first app version.";
+}
+</script>
 </body>
 </html>
+
+HTML
